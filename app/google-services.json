@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "412832654641",
+    "project_id": "farmtogether-f6ddf",
+    "storage_bucket": "farmtogether-f6ddf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:412832654641:android:f1858011542dc5c3d6fc10",
+        "android_client_info": {
+          "package_name": "com.example.farmtogether"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtWhrMbT_NZhWI8ihGmBSclee-d8_Dbys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

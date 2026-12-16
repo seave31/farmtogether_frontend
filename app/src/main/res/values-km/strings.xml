@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">កសិដ្ឋានខ្ញុំ</string>
+    <string name="registration_customer_sso">ព័ត៌មានរូបរាងកសិករ</string>
+    <string name="label_full_name_sso">ឈ្មោះពេញ</string>
+    <string name="full_placeholder_sso">បញ្ចូលឈ្មោះពេញរបស់អ្នក</string>
+    <string name="lang_en">English</string>
+    <string name="lang_km">ខ្មែរ</string>
+</resources>

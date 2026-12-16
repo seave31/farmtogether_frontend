@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">FarmTogether</string>
+    <string name="registration_customer_sso">Farmer Profile</string>
+    <string name="label_full_name_sso">Full Name</string>
+    <string name="full_placeholder_sso">Enter your full name</string>
+    <string name="lang_en">English</string>
+    <string name="lang_km">ខ្មែរ</string>
+</resources>
