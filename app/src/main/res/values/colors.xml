@@ -11,4 +11,6 @@
     <color name="color_unselected_tab">#FF475569</color>
     <color name="paint_selected_tab">#FF27B85B</color>
     <color name="paint_unselected_tab">#00000000</color>
+    <!-- Same as the app background, so the splash fades straight into the first screen -->
+    <color name="splash_background">#FFF8FAF7</color>
 </resources>

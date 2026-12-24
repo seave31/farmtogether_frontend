@@ -1,0 +1,1241 @@
+{
+  "info": {
+    "name": "FarmTogether API",
+    "description": "Run Register or Login first: tokens are saved automatically. In each folder, run the requests from top to bottom: each \"create\" saves its id for the requests below it. Farm folders need a farm, so start with Farms → Create farm.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "farmId",
+      "value": ""
+    },
+    {
+      "key": "plotId",
+      "value": ""
+    },
+    {
+      "key": "cropId",
+      "value": ""
+    },
+    {
+      "key": "plantingId",
+      "value": ""
+    },
+    {
+      "key": "activityId",
+      "value": ""
+    },
+    {
+      "key": "harvestId",
+      "value": ""
+    },
+    {
+      "key": "animalId",
+      "value": ""
+    },
+    {
+      "key": "recordId",
+      "value": ""
+    },
+    {
+      "key": "logId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "questionId",
+      "value": ""
+    },
+    {
+      "key": "answerId",
+      "value": ""
+    },
+    {
+      "key": "commentId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Save tokens whenever a response carries them (register, login, refresh).",
+          "try {",
+          "  const data = pm.response.json().data || {};",
+          "  if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+          "  if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);",
+          "} catch (e) {}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "http://localhost:3000/"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sok Dara\",\n  \"phone\": \"012 345 678\",\n  \"password\": \"password123\",\n  \"email\": \"dara@example.com\",\n  \"language\": \"km\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"012345678\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh tokens",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Rice farmer in Battambang\",\n  \"province\": \"Battambang\",\n  \"experienceLevel\": \"intermediate\",\n  \"interests\": [\n    { \"type\": \"crop\", \"name\": \"rice\" },\n    { \"type\": \"livestock\", \"name\": \"chicken\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete my account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"password123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Farms",
+      "item": [
+        {
+          "name": "Create farm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/farms",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Home farm\",\n  \"province\": \"Battambang\",\n  \"areaHa\": 2.5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('farmId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my farms",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms"
+          }
+        },
+        {
+          "name": "Get farm",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}"
+          }
+        },
+        {
+          "name": "Update farm",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/farms/{{farmId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"areaHa\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Create plot",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/farms/{{farmId}}/plots",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"North field\",\n  \"areaHa\": 1,\n  \"soilType\": \"clay\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('plotId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List plots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/plots"
+          }
+        },
+        {
+          "name": "Update plot",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/plots/{{plotId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"North rice field\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crops",
+      "item": [
+        {
+          "name": "List crops (pick one: saves the first)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/crops?q=rice"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "if (d && d.length) pm.collectionVariables.set('cropId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create crop (admin only)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/crops",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameEn\": \"Durian\",\n  \"nameKm\": \"ធុរេន\",\n  \"category\": \"fruit\",\n  \"growDays\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Plant a crop on the plot",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/plots/{{plotId}}/plantings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropId\": \"{{cropId}}\",\n  \"plantedOn\": \"2026-06-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('plantingId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List plantings on the farm",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/plantings?status=growing"
+          }
+        },
+        {
+          "name": "Get planting (with activities, harvests, money)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}"
+          }
+        },
+        {
+          "name": "Update planting",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"harvested\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add activity",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}/activities",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"fertilize\",\n  \"doneOn\": \"2026-06-20\",\n  \"notes\": \"NPK 15-15-15\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('activityId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List activities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}/activities"
+          }
+        },
+        {
+          "name": "Update activity",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/activities/{{activityId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Urea\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete activity",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/activities/{{activityId}}"
+          }
+        },
+        {
+          "name": "Add harvest",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}/harvests",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harvestedOn\": \"2026-10-01\",\n  \"quantity\": 3.2,\n  \"unit\": \"ton\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('harvestId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List harvests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}/harvests"
+          }
+        },
+        {
+          "name": "Update harvest",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/harvests/{{harvestId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3.4\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete harvest",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/harvests/{{harvestId}}"
+          }
+        },
+        {
+          "name": "Delete planting",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/plantings/{{plantingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Livestock",
+      "item": [
+        {
+          "name": "Add animals",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/farms/{{farmId}}/animals",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"species\": \"chicken\",\n  \"quantity\": 50,\n  \"breed\": \"Local\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('animalId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List animals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/animals?status=active"
+          }
+        },
+        {
+          "name": "Get animal (with money)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/animals/{{animalId}}"
+          }
+        },
+        {
+          "name": "Update animal",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/animals/{{animalId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 48\n}"
+            }
+          }
+        },
+        {
+          "name": "Add health record",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/animals/{{animalId}}/health-records",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"vaccine\",\n  \"doneOn\": \"2026-12-01\",\n  \"nextDue\": \"2027-01-01\",\n  \"notes\": \"Newcastle\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('recordId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List health records",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/animals/{{animalId}}/health-records"
+          }
+        },
+        {
+          "name": "Health due soon on the farm",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/health-due?days=30"
+          }
+        },
+        {
+          "name": "Update health record",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/health-records/{{recordId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Second dose\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete health record",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/health-records/{{recordId}}"
+          }
+        },
+        {
+          "name": "Add production log",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/animals/{{animalId}}/production-logs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"eggs\",\n  \"quantity\": 42,\n  \"unit\": \"eggs\",\n  \"loggedOn\": \"2026-12-15\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('logId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List production logs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/animals/{{animalId}}/production-logs"
+          }
+        },
+        {
+          "name": "Update production log",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/production-logs/{{logId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 40\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete production log",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/production-logs/{{logId}}"
+          }
+        },
+        {
+          "name": "Delete animal",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/animals/{{animalId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Money",
+      "item": [
+        {
+          "name": "List expense categories (saves the first)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories?type=expense"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "if (d && d.length) pm.collectionVariables.set('categoryId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create my own category",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pepper poles\",\n  \"type\": \"expense\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('categoryId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rename my category",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Poles\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add transaction",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/farms/{{farmId}}/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"amount\": 120.5,\n  \"currency\": \"USD\",\n  \"occurredOn\": \"2026-06-02\",\n  \"plantingId\": null,\n  \"note\": \"Fertilizer for north field\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('transactionId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List transactions (paged)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/transactions?limit=20&from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Get transaction",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}"
+          }
+        },
+        {
+          "name": "Update transaction",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 125\n}"
+            }
+          }
+        },
+        {
+          "name": "Farm summary (profit per currency)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/farms/{{farmId}}/summary?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Delete transaction",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}"
+          }
+        },
+        {
+          "name": "Delete my category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Community",
+      "item": [
+        {
+          "name": "Ask a question",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/questions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Brown spots on rice leaves\",\n  \"body\": \"They appeared after the rain. What should I spray?\",\n  \"tags\": [\n    \"rice\",\n    \"disease\"\n  ],\n  \"images\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('questionId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List questions (paged)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/questions?limit=20&tag=rice"
+          }
+        },
+        {
+          "name": "Get question (with answers)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "Edit my question",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/questions/{{questionId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"They appeared after heavy rain last week.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Vote on question (use another account)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/questions/{{questionId}}/vote",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Answer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/questions/{{questionId}}/answers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"It looks like brown spot. Try a fungicide and add potassium.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('answerId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit my answer",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/answers/{{answerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Brown spot disease: spray a fungicide.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Vote on answer (use another account)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/answers/{{answerId}}/vote",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Accept answer (person who asked)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/answers/{{answerId}}/accept"
+          }
+        },
+        {
+          "name": "Unaccept answer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/answers/{{answerId}}/accept"
+          }
+        },
+        {
+          "name": "Comment on answer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/answers/{{answerId}}/comments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Thank you, it worked!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the new id for the requests below.",
+                  "const d = pm.response.json().data;",
+                  "if (d && d.id) pm.collectionVariables.set('commentId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit comment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/comments/{{commentId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Thanks, it worked!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Popular tags",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tags"
+          }
+        },
+        {
+          "name": "Close my question",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/questions/{{questionId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"closed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          }
+        },
+        {
+          "name": "Delete answer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/answers/{{answerId}}"
+          }
+        },
+        {
+          "name": "Delete question",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/questions/{{questionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clean up",
+      "item": [
+        {
+          "name": "Delete plot",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/plots/{{plotId}}"
+          }
+        },
+        {
+          "name": "Delete farm (removes everything on it)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/farms/{{farmId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
