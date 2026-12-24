@@ -49,9 +49,8 @@ import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
 import com.farmtogether.app.feature.auth.domain.model.User
-import com.farmtogether.app.feature.auth.presentation.components.AuthTheme
-import com.farmtogether.app.feature.auth.presentation.components.FarmScene
-import com.farmtogether.app.feature.auth.presentation.components.SceneTopBar
+import com.farmtogether.app.core.ui.scene.FarmScene
+import com.farmtogether.app.core.ui.scene.SceneTopBar
 
 private val AvatarSize = 104.dp
 private val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
@@ -98,50 +97,48 @@ private fun ProfileContent(
 
     val sheetTop = 200.dp + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    AuthTheme {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        FarmScene(
+            sunHeight = 1f,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sheetTop + 40.dp)
+        )
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(top = sheetTop)
+                .clip(SheetShape)
                 .background(MaterialTheme.colorScheme.background)
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
         ) {
-            FarmScene(
-                sunHeight = 1f,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(sheetTop + 40.dp)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = sheetTop)
-                    .clip(SheetShape)
-                    .background(MaterialTheme.colorScheme.background)
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    when (state) {
-                        UiState.Loading -> LoadingView(Modifier.padding(top = sheetTop))
-                        is UiState.Error -> ErrorView(
-                            message = state.message.text,
-                            onRetry = onRetry,
-                            modifier = Modifier.padding(top = sheetTop)
-                        )
-                        is UiState.Success -> UserDetails(user = state.data, sheetTop = sheetTop)
-                    }
+            Box(modifier = Modifier.weight(1f)) {
+                when (state) {
+                    UiState.Loading -> LoadingView(Modifier.padding(top = sheetTop))
+                    is UiState.Error -> ErrorView(
+                        message = state.message.text,
+                        onRetry = onRetry,
+                        modifier = Modifier.padding(top = sheetTop)
+                    )
+                    is UiState.Success -> UserDetails(user = state.data, sheetTop = sheetTop)
                 }
-                // Always available, even when the profile can't be loaded
-                SecondaryButton(
-                    text = LanguageManager.getString("Log out", "ចាកចេញ"),
-                    onClick = { showLogoutDialog = true },
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
-                )
             }
-            SceneTopBar(onBackClick = onBackClick)
+            // Always available, even when the profile can't be loaded
+            SecondaryButton(
+                text = LanguageManager.getString("Log out", "ចាកចេញ"),
+                onClick = { showLogoutDialog = true },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+            )
         }
+        SceneTopBar(onBackClick = onBackClick)
     }
 }
 

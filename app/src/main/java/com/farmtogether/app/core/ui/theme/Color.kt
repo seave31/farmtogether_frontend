@@ -9,9 +9,14 @@ val GreenDark = Color(0xFF1B5E20)         // Deep Evergreen
 val GreenLight = Color(0xFFE8F5E9)        // Soft Sprout Green Container
 val GreenContainerDark = Color(0xFF264E2B)
 
+/** The dark soil where the farm scene ends. Content below it can continue in this color. */
+val FieldGreen = Color(0xFF0F3D26)
+
 // Warm Earth Tones
 val EarthBrown = Color(0xFF6D4C41)        // Rich Farm Soil
 val HarvestGold = Color(0xFFFFA000)       // Sunshine Harvest Yellow
+
+val SunGold = Color(0xFFFFD166)           // Sunrise, for the one thing that should stand out
 
 // Neutral Tones
 val BackgroundLight = Color(0xFFF8FAF7)

@@ -24,7 +24,8 @@ import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiText
 import com.farmtogether.app.feature.auth.presentation.components.AuthFooter
-import com.farmtogether.app.feature.auth.presentation.components.AuthScaffold
+import com.farmtogether.app.core.ui.scene.LanguagePill
+import com.farmtogether.app.core.ui.scene.SceneFormScaffold
 
 @Composable
 fun LoginScreen(
@@ -58,11 +59,12 @@ private fun LoginContent(
     onNavigateToRegister: () -> Unit,
     onBackClick: () -> Unit
 ) {
-    AuthScaffold(
+    SceneFormScaffold(
         title = LanguageManager.getString("Welcome back", "សូមស្វាគមន៍ត្រឡប់មកវិញ"),
         subtitle = LanguageManager.getString("Your farm is waiting for you", "កសិដ្ឋានរបស់អ្នកកំពុងរង់ចាំ"),
         sunHeight = 0.6f,
-        onBackClick = onBackClick
+        onBackClick = onBackClick,
+        trailing = { LanguagePill() }
     ) {
         state.formError?.let {
             FormError(message = it.text)

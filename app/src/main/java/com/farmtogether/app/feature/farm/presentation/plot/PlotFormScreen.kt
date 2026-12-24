@@ -85,6 +85,7 @@ private fun PlotFormContent(
         } else {
             LanguageManager.getString("New plot", "ដីឡូត៍ថ្មី")
         },
+        subtitle = LanguageManager.getString("One piece of land on your farm", "ដីមួយកន្លែងនៅក្នុងកសិដ្ឋានរបស់អ្នក"),
         loaded = state.loaded,
         onRetry = onRetry,
         onBackClick = onBackClick

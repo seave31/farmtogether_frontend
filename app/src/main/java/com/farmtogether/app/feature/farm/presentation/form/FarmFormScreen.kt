@@ -55,6 +55,7 @@ private fun FarmFormContent(
         } else {
             LanguageManager.getString("New farm", "កសិដ្ឋានថ្មី")
         },
+        subtitle = LanguageManager.getString("Its name, place and size", "ឈ្មោះ ទីតាំង និងទំហំ"),
         loaded = state.loaded,
         onRetry = onRetry,
         onBackClick = onBackClick

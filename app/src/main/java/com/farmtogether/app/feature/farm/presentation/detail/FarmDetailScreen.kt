@@ -1,20 +1,24 @@
 package com.farmtogether.app.feature.farm.presentation.detail
 
-import androidx.compose.foundation.background
+import com.farmtogether.app.feature.farm.presentation.components.FarmSceneHeight
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,13 +39,17 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.farmtogether.app.R
-import com.farmtogether.app.core.ui.components.AppTopBar
 import com.farmtogether.app.core.ui.components.ConfirmDialog
 import com.farmtogether.app.core.ui.components.EmptyView
 import com.farmtogether.app.core.ui.components.ErrorView
 import com.farmtogether.app.core.ui.components.FormError
 import com.farmtogether.app.core.ui.components.LoadingView
+import com.farmtogether.app.core.ui.components.SectionHeader
+import com.farmtogether.app.core.ui.scene.SceneControlColor
+import com.farmtogether.app.core.ui.scene.SceneSheet
+import com.farmtogether.app.core.ui.scene.SheetTitle
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
+import com.farmtogether.app.core.ui.theme.FieldGreen
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
 import com.farmtogether.app.core.util.formatArea
@@ -104,107 +113,128 @@ private fun FarmDetailContent(
         )
     }
 
-    Scaffold(
-        topBar = {
-            AppTopBar(
-                title = LanguageManager.getString("Farm", "កសិដ្ឋាន"),
-                onBackClick = onBackClick,
-                trailing = {
-                    if (content is UiState.Success) {
-                        TextButton(onClick = onEditClick, enabled = !state.isDeleting) {
-                            Text(
-                                text = LanguageManager.getString("Edit", "កែប្រែ"),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .statusBarsPadding()
+    SceneSheet(
+        sunHeight = 0.6f,
+        sceneHeight = FarmSceneHeight,
+        onBackClick = onBackClick,
+        trailing = {
+            if (content is UiState.Success) {
+                TextButton(
+                    onClick = onEditClick,
+                    enabled = !state.isDeleting,
+                    colors = ButtonDefaults.textButtonColors(
+                        containerColor = SceneControlColor,
+                        contentColor = FieldGreen,
+                        disabledContainerColor = SceneControlColor
+                    ),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(
+                        text = LanguageManager.getString("Edit", "កែប្រែ"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    )
+                }
+            }
+        }
+    ) {
+        when (content) {
+            UiState.Loading -> LoadingView()
+            is UiState.Error -> ErrorView(content.message.text, onRetry, Modifier.padding(top = 24.dp))
+            is UiState.Success -> FarmWithPlotsList(
+                data = content.data,
+                deleteError = state.deleteError?.text,
+                isDeleting = state.isDeleting,
+                onAddPlotClick = onAddPlotClick,
+                onPlotClick = onPlotClick,
+                onDeleteClick = { showDeleteDialog = true }
             )
         }
-    ) { innerPadding ->
-        when (content) {
-            UiState.Loading -> LoadingView(Modifier.padding(innerPadding))
-            is UiState.Error -> ErrorView(content.message.text, onRetry, Modifier.padding(innerPadding))
-            is UiState.Success -> LazyColumn(
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+    }
+}
+
+@Composable
+private fun FarmWithPlotsList(
+    data: FarmWithPlots,
+    deleteError: String?,
+    isDeleting: Boolean,
+    onAddPlotClick: () -> Unit,
+    onPlotClick: (plotId: String) -> Unit,
+    onDeleteClick: () -> Unit
+) {
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    LazyColumn(
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 20.dp + navigationBar),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxHeight()
+            .widthIn(max = 600.dp)
+    ) {
+        item {
+            SheetTitle(data.farm.name, data.farm.province, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp))
+        }
+        item { FarmStats(data.farm) }
+        item {
+            SectionHeader(
+                title = LanguageManager.getString("Plots", "ដីឡូត៍"),
+                modifier = Modifier.padding(start = 4.dp, top = 10.dp)
             ) {
-                item { FarmSummaryCard(content.data.farm) }
-
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                    ) {
-                        Text(
-                            text = LanguageManager.getString("Plots", "ដីឡូត៍"),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = onAddPlotClick, enabled = !state.isDeleting) {
-                            Text(
-                                text = LanguageManager.getString("+ Add plot", "+ បន្ថែមដីឡូត៍"),
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
+                FilledTonalButton(
+                    onClick = onAddPlotClick,
+                    enabled = !isDeleting,
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Text(LanguageManager.getString("+ Add plot", "+ បន្ថែមដីឡូត៍"), fontWeight = FontWeight.Bold)
                 }
+            }
+        }
 
-                if (content.data.plots.isEmpty()) {
-                    item {
-                        EmptyView(
-                            icon = R.drawable.ic_seed,
-                            title = LanguageManager.getString("No plots yet", "មិនទាន់មានដីឡូត៍"),
-                            message = LanguageManager.getString(
-                                "Divide your farm into plots to track what grows where.",
-                                "បែងចែកកសិដ្ឋានជាដីឡូត៍ ដើម្បីតាមដានដំណាំនៅកន្លែងនីមួយៗ។"
-                            )
-                        )
-                    }
-                } else {
-                    items(content.data.plots, key = { it.id }) { plot ->
-                        NavigationCard(
-                            iconRes = R.drawable.ic_seed,
-                            title = plot.name,
-                            subtitle = plot.summary(),
-                            onClick = { onPlotClick(plot.id) }
-                        )
-                    }
-                }
+        if (data.plots.isEmpty()) {
+            item {
+                EmptyView(
+                    icon = R.drawable.ic_seed,
+                    title = LanguageManager.getString("No plots yet", "មិនទាន់មានដីឡូត៍"),
+                    message = LanguageManager.getString(
+                        "Divide your farm into plots to track what grows where.",
+                        "បែងចែកកសិដ្ឋានជាដីឡូត៍ ដើម្បីតាមដានដំណាំនៅកន្លែងនីមួយៗ។"
+                    )
+                )
+            }
+        } else {
+            items(data.plots, key = { it.id }) { plot ->
+                NavigationCard(
+                    iconRes = R.drawable.ic_seed,
+                    title = plot.name,
+                    subtitle = plot.summary(),
+                    onClick = { onPlotClick(plot.id) }
+                )
+            }
+        }
 
-                item {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                    ) {
-                        state.deleteError?.let { FormError(message = it.text) }
-                        TextButton(
-                            onClick = { showDeleteDialog = true },
-                            enabled = !state.isDeleting,
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text(
-                                if (state.isDeleting) {
-                                    LanguageManager.getString("Deleting…", "កំពុងលុប…")
-                                } else {
-                                    LanguageManager.getString("Delete farm", "លុបកសិដ្ឋាន")
-                                }
-                            )
+        item {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+            ) {
+                deleteError?.let { FormError(message = it) }
+                TextButton(
+                    onClick = onDeleteClick,
+                    enabled = !isDeleting,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(
+                        if (isDeleting) {
+                            LanguageManager.getString("Deleting…", "កំពុងលុប…")
+                        } else {
+                            LanguageManager.getString("Delete farm", "លុបកសិដ្ឋាន")
                         }
-                    }
+                    )
                 }
             }
         }
@@ -212,42 +242,38 @@ private fun FarmDetailContent(
 }
 
 @Composable
-private fun FarmSummaryCard(farm: Farm) {
+private fun FarmStats(farm: Farm) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(24.dp),
+        color = FieldGreen,
+        contentColor = Color.White,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(text = farm.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(text = farm.province, style = MaterialTheme.typography.bodyLarge)
-            Row(modifier = Modifier.padding(top = 18.dp)) {
-                Stat(
-                    label = LanguageManager.getString("Area (ha)", "ផ្ទៃដី (ហិកតា)"),
-                    value = farm.areaHa?.let(::formatArea) ?: "–",
-                    modifier = Modifier.weight(1f)
-                )
-                Stat(
-                    label = LanguageManager.getString("Plots", "ដីឡូត៍"),
-                    value = farm.plotCount.toString(),
-                    modifier = Modifier.weight(1f)
-                )
-                Stat(
-                    label = LanguageManager.getString("Livestock", "សត្វ"),
-                    value = farm.animalCount.toString(),
-                    modifier = Modifier.weight(1f)
-                )
-            }
+        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 18.dp)) {
+            Stat(
+                label = LanguageManager.getString("Hectares", "ហិកតា"),
+                value = farm.areaHa?.let(::formatArea) ?: "–",
+                modifier = Modifier.weight(1f)
+            )
+            Stat(
+                label = LanguageManager.getString("Plots", "ដីឡូត៍"),
+                value = farm.plotCount.toString(),
+                modifier = Modifier.weight(1f)
+            )
+            Stat(
+                label = LanguageManager.getString("Livestock", "សត្វ"),
+                value = farm.animalCount.toString(),
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        Text(text = value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
     }
 }
 

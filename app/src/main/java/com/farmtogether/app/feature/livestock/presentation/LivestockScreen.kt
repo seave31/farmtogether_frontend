@@ -1,26 +1,26 @@
 package com.farmtogether.app.feature.livestock.presentation
 
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,24 +32,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.farmtogether.app.R
-import com.farmtogether.app.core.ui.theme.GreenDark
+import com.farmtogether.app.core.ui.components.SectionHeader
 import com.farmtogether.app.core.util.LanguageManager
-import androidx.compose.foundation.layout.statusBarsPadding
 
 @Composable
 fun LivestockScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF1F8E9))
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 14.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
         CareScheduleSection()
     }
@@ -57,165 +56,98 @@ fun LivestockScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun CareScheduleSection() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(LanguageManager.getString("Today's care", "ការថែទាំថ្ងៃនេះ")) {
             Text(
-                text = LanguageManager.getString("Today's Care Schedule", "ការថែទាំថ្ងៃនេះ"),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                ),
-                color = GreenDark
-            )
-
-            Box(
+                text = LanguageManager.getString("2 tasks", "2 ភារកិច្ច"),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(Color(0xFFE8F5E9))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = LanguageManager.getString("2 Tasks", "2 ភារកិច្ច"),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
-                    ),
-                    color = GreenDark
-                )
-            }
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
+            )
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Schedule Item 1: Animals
         CareScheduleCard(
             iconRes = R.drawable.ic_animals,
             tagText = LanguageManager.getString("Animal", "សត្វ"),
             timeText = "8:00 AM",
-            titleText = LanguageManager.getString("Chicken Vaccine - Batch A", "ចាក់វ៉ាក់សាំងមាន់ - ក្រុម A"),
-            isChecked = false
+            titleText = LanguageManager.getString("Chicken Vaccine - Batch A", "ចាក់វ៉ាក់សាំងមាន់ - ក្រុម A")
         )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Schedule Item 2: Vegetables
         CareScheduleCard(
             iconRes = R.drawable.ic_vegetables,
             tagText = LanguageManager.getString("Vegetable", "បន្លែ"),
             timeText = "5:00 PM",
-            titleText = LanguageManager.getString("Water & Fertilize Morning Glory", "ស្រោចទឹក និងដាក់ជីត្រកួន - វគ្គ ១"),
-            isChecked = false
+            titleText = LanguageManager.getString("Water & Fertilize Morning Glory", "ស្រោចទឹក និងដាក់ជីត្រកួន - វគ្គ ១")
         )
     }
 }
 
+/** Tap to tick the task off. */
 @Composable
-private fun CareScheduleCard(
-    iconRes: Int,
-    tagText: String,
-    timeText: String,
-    titleText: String,
-    isChecked: Boolean
-) {
-    var checkedState by remember { mutableStateOf(isChecked) }
+private fun CareScheduleCard(iconRes: Int, tagText: String, timeText: String, titleText: String) {
+    var isDone by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(24.dp)
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    Surface(
+        shape = shape,
+        color = colors.surface,
+        shadowElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { checkedState = !checkedState }
+            .clip(shape)
+            .toggleable(value = isDone, role = Role.Checkbox, onValueChange = { isDone = it })
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(16.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFE8F5E9)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = tagText,
-                        tint = GreenDark,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFF1F8E9))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = tagText,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp
-                                ),
-                                color = GreenDark
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Text(
-                            text = "⏰ $timeText",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            color = Color(0xFFE65100)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = titleText,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
-                        ),
-                        color = GreenDark,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // Check Circle
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(if (checkedState) GreenDark else Color(0xFFE0E0E0)),
-                contentAlignment = Alignment.Center
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.primaryContainer)
             ) {
-                if (checkedState) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = titleText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isDone) colors.onSurfaceVariant else colors.onSurface,
+                    textDecoration = if (isDone) TextDecoration.LineThrough else null,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "$timeText · $tagText",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(if (isDone) colors.primary else Color.Transparent)
+                    .border(2.dp, if (isDone) colors.primary else colors.outlineVariant, CircleShape)
+            ) {
+                if (isDone) {
                     Icon(
                         painter = painterResource(R.drawable.ic_check),
-                        contentDescription = "Completed",
-                        tint = Color.White,
+                        contentDescription = null,
+                        tint = colors.onPrimary,
                         modifier = Modifier.size(16.dp)
                     )
                 }

@@ -38,7 +38,8 @@ import com.farmtogether.app.core.ui.components.PrimaryButton
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.feature.auth.presentation.components.AuthFooter
-import com.farmtogether.app.feature.auth.presentation.components.AuthScaffold
+import com.farmtogether.app.core.ui.scene.LanguagePill
+import com.farmtogether.app.core.ui.scene.SceneFormScaffold
 
 @Composable
 fun RegisterScreen(
@@ -87,7 +88,7 @@ private fun RegisterContent(
 ) {
     val isFirstStep = state.step == RegisterStep.DETAILS
 
-    AuthScaffold(
+    SceneFormScaffold(
         title = if (isFirstStep) {
             LanguageManager.getString("Let's get you started", "តោះចាប់ផ្តើម")
         } else {
@@ -100,7 +101,8 @@ private fun RegisterContent(
         },
         // The day moves on with each step
         sunHeight = if (isFirstStep) 0.6f else 1f,
-        onBackClick = onBackClick
+        onBackClick = onBackClick,
+        trailing = { LanguagePill() }
     ) {
         AnimatedContent(
             targetState = state.step,
