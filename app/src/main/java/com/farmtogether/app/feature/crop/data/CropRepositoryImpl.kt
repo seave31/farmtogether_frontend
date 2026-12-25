@@ -11,6 +11,7 @@ import com.farmtogether.app.feature.crop.domain.model.HarvestInput
 import com.farmtogether.app.feature.crop.domain.model.Planting
 import com.farmtogether.app.feature.crop.domain.model.PlantingHistory
 import com.farmtogether.app.feature.crop.domain.model.PlantingInput
+import com.farmtogether.app.feature.crop.domain.model.PlantingStatus
 import com.farmtogether.app.feature.crop.domain.repository.CropRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +26,10 @@ class CropRepositoryImpl @Inject constructor(
 
     override suspend fun getPlantings(farmId: String, plotId: String): ApiResult<List<Planting>> =
         safeApiCall { api.getPlantings(farmId, plotId) }.map { body -> body.data.map { it.toDomain() } }
+
+    override suspend fun getGrowingPlantings(farmId: String): ApiResult<List<Planting>> =
+        safeApiCall { api.getPlantings(farmId, status = PlantingStatus.GROWING.name.lowercase()) }
+            .map { body -> body.data.map { it.toDomain() } }
 
     override suspend fun getPlanting(plantingId: String): ApiResult<PlantingHistory> =
         safeApiCall { api.getPlanting(plantingId) }.map { it.data.toHistory() }

@@ -10,6 +10,8 @@ import com.farmtogether.app.feature.livestock.data.LivestockRepositoryImpl
 import com.farmtogether.app.feature.livestock.domain.repository.LivestockRepository
 import com.farmtogether.app.feature.money.data.MoneyRepositoryImpl
 import com.farmtogether.app.feature.money.domain.repository.MoneyRepository
+import com.farmtogether.app.feature.reminder.data.ReminderRepositoryImpl
+import com.farmtogether.app.feature.reminder.domain.repository.ReminderRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -31,6 +33,9 @@ interface RepositoryModule
 
     @Binds
     fun bindLivestockRepository(impl: LivestockRepositoryImpl): LivestockRepository
+
+    @Binds
+    fun bindReminderRepository(impl: ReminderRepositoryImpl): ReminderRepository
 
     @Binds
     fun bindMoneyRepository(impl: MoneyRepositoryImpl): MoneyRepository

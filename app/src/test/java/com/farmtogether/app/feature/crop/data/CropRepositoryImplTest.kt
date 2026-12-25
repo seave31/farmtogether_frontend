@@ -55,6 +55,10 @@ class CropRepositoryImplTest
         val plantings = (repository.getPlantings("f1", "p1") as ApiResult.Success).data
         assertEquals(planting, plantings.single())
         assertEquals("/api/v1/farms/f1/plantings?plotId=p1", server.takeRequest().target)
+
+        reply("""{"data":[]}""")
+        repository.getGrowingPlantings("f1")
+        assertEquals("/api/v1/farms/f1/plantings?status=growing", server.takeRequest().target)
     }
 
     @Test

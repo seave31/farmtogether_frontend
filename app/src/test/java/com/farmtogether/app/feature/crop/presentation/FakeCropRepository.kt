@@ -39,6 +39,7 @@ class FakeCropRepository: CropRepository
 
     override suspend fun getCrops() = answer { listOf(CUCUMBER, MANGO, RICE) }
     override suspend fun getPlantings(farmId: String, plotId: String) = answer { plantings }
+    override suspend fun getGrowingPlantings(farmId: String) = answer { plantings.filter { it.status == PlantingStatus.GROWING } }
     override suspend fun getPlanting(plantingId: String) =
         answer { PlantingHistory(plantings.first { it.id == plantingId }, activities, harvests) }
 

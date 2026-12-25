@@ -88,6 +88,9 @@ dependencies {
     // Token storage
     implementation(libs.androidx.datastore.preferences)
 
+    // Daily reminders
+    implementation(libs.androidx.work.runtime)
+
     //one signal noti
     implementation("com.onesignal:OneSignal:[5.6.1, 5.99.99]")
 }

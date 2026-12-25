@@ -1,6 +1,7 @@
 package com.farmtogether.app
 
 import android.app.Application
+import com.farmtogether.app.core.util.LanguageManager
 import com.onesignal.OneSignal
 import com.onesignal.debug.LogLevel
 import dagger.hilt.android.HiltAndroidApp
@@ -14,6 +15,7 @@ class FarmTogetherApp: Application()
     override fun onCreate()
     {
         super.onCreate()
+        LanguageManager.init(this)
 
         // Enable verbose logging to debug issues (remove in production)
         OneSignal.Debug.logLevel = LogLevel.VERBOSE

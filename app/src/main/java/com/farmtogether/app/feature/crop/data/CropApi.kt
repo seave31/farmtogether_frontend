@@ -25,7 +25,9 @@ interface CropApi
 
     @GET("farms/{farmId}/plantings")
     suspend fun getPlantings(
-        @Path("farmId") farmId: String, @Query("plotId") plotId: String,
+        @Path("farmId") farmId: String,
+        @Query("plotId") plotId: String? = null,
+        @Query("status") status: String? = null,
     ): Response<ApiResponse<List<PlantingDto>>>
 
     @GET("plantings/{plantingId}")

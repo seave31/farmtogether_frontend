@@ -18,6 +18,9 @@ interface CropRepository
 
     /** Last planted first. */
     suspend fun getPlantings(farmId: String, plotId: String): ApiResult<List<Planting>>
+
+    /** Everything that grows on any plot of the farm. */
+    suspend fun getGrowingPlantings(farmId: String): ApiResult<List<Planting>>
     suspend fun getPlanting(plantingId: String): ApiResult<PlantingHistory>
     suspend fun createPlanting(plotId: String, input: PlantingInput): ApiResult<Planting>
     suspend fun updatePlanting(plantingId: String, input: PlantingInput): ApiResult<Planting>

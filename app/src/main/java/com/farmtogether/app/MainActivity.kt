@@ -9,6 +9,7 @@ import com.farmtogether.app.core.navigation.AppNavHost
 import com.farmtogether.app.core.session.SessionManager
 import com.farmtogether.app.core.session.SessionState
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
+import com.farmtogether.app.feature.reminder.presentation.ReminderSync
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -16,6 +17,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sessionManager: SessionManager
+
+    @Inject
+    lateinit var reminderSync: ReminderSync
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -41,6 +45,17 @@ class MainActivity : ComponentActivity() {
                 AppNavHost(sessionManager)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        reminderSync.sync()
+    }
+
+    /** Also when leaving, to include what was just added or marked as done. */
+    override fun onStop() {
+        reminderSync.sync()
+        super.onStop()
     }
 
     private companion object {
