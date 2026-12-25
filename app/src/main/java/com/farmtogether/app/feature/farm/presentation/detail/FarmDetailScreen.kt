@@ -1,6 +1,6 @@
 package com.farmtogether.app.feature.farm.presentation.detail
 
-import com.farmtogether.app.feature.farm.presentation.components.FarmSceneHeight
+import com.farmtogether.app.core.ui.scene.CompactSceneHeight
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Arrangement
@@ -115,7 +115,7 @@ private fun FarmDetailContent(
 
     SceneSheet(
         sunHeight = 0.6f,
-        sceneHeight = FarmSceneHeight,
+        sceneHeight = CompactSceneHeight,
         onBackClick = onBackClick,
         trailing = {
             if (content is UiState.Success) {

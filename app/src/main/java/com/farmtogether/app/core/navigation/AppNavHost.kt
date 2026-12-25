@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -42,8 +43,14 @@ import com.farmtogether.app.feature.farm.presentation.home.HomeViewModel
 import com.farmtogether.app.feature.farm.presentation.list.FarmListScreen
 import com.farmtogether.app.feature.farm.presentation.plot.PlotFormScreen
 import com.farmtogether.app.feature.farm.presentation.setup.FarmSetupScreen
+import com.farmtogether.app.feature.livestock.domain.model.DueCare
 import com.farmtogether.app.feature.livestock.presentation.LivestockScreen
+import com.farmtogether.app.feature.livestock.presentation.animal.AnimalFormScreen
+import com.farmtogether.app.feature.livestock.presentation.detail.AnimalDetailScreen
+import com.farmtogether.app.feature.livestock.presentation.health.HealthFormScreen
+import com.farmtogether.app.feature.livestock.presentation.production.ProductionFormScreen
 import com.farmtogether.app.feature.money.presentation.MoneyScreen
+import com.farmtogether.app.feature.money.presentation.form.TransactionFormScreen
 
 /** Shows nothing until the session is known; the system splash covers the app until then. */
 @Composable
@@ -96,13 +103,7 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
             if (selectedTab != null) {
                 BottomNavBar(
                     selectedTab = selectedTab,
-                    onTabSelected = { tab ->
-                        navController.navigate(tab.route) {
-                            popUpTo<HomeRoute> { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onTabSelected = navController::navigateToTab
                 )
             }
         }
@@ -148,14 +149,78 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
                 composable<HomeRoute> {
                     val viewModel: HomeViewModel = hiltViewModel()
                     val user by viewModel.user.collectAsStateWithLifecycle()
+                    val totals by viewModel.totals.collectAsStateWithLifecycle()
+                    val care by viewModel.care.collectAsStateWithLifecycle()
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
                     HomeScreen(
                         userName = user?.fullName.orEmpty(),
+                        totals = totals,
+                        care = care,
+                        onRetry = viewModel::load,
+                        onMoneyClick = { navController.navigateToTab(BottomTab.MONEY) },
+                        onAddMoneyClick = { navController.navigateSingleTop(TransactionFormRoute()) },
+                        onCareClick = navController::navigateToCare,
+                        onAddCareClick = { navController.navigateSingleTop(HealthFormRoute()) },
+                        onAllCareClick = { navController.navigateToTab(BottomTab.LIVESTOCK) },
                         onProfileClick = { navController.navigateSingleTop(ProfileRoute) },
                         onFarmsClick = { navController.navigateSingleTop(FarmListRoute) }
                     )
                 }
-                composable<LivestockRoute> { LivestockScreen() }
-                composable<MoneyRoute> { MoneyScreen() }
+                composable<LivestockRoute> {
+                    LivestockScreen(
+                        onAnimalClick = { navController.navigateSingleTop(AnimalDetailRoute(it)) },
+                        onAddClick = { navController.navigateSingleTop(AnimalFormRoute(farmId = it)) },
+                        onCareClick = navController::navigateToCare,
+                        onAddFarmClick = { navController.navigateSingleTop(FarmFormRoute()) }
+                    )
+                }
+                composable<AnimalDetailRoute> { entry ->
+                    val animalId = entry.toRoute<AnimalDetailRoute>().animalId
+                    AnimalDetailScreen(
+                        onEditClick = { navController.navigateSingleTop(AnimalFormRoute(animalId = animalId)) },
+                        onAddHealthClick = { navController.navigateSingleTop(HealthFormRoute(animalId)) },
+                        onHealthClick = { navController.navigateSingleTop(HealthFormRoute(animalId, recordId = it)) },
+                        onAddProductionClick = { navController.navigateSingleTop(ProductionFormRoute(animalId)) },
+                        onProductionClick = {
+                            navController.navigateSingleTop(ProductionFormRoute(animalId, logId = it))
+                        },
+                        onDeleted = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<AnimalFormRoute> {
+                    AnimalFormScreen(
+                        onSaved = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<HealthFormRoute> {
+                    HealthFormScreen(
+                        onFinished = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<ProductionFormRoute> {
+                    ProductionFormScreen(
+                        onFinished = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<MoneyRoute> {
+                    MoneyScreen(
+                        onAddClick = { navController.navigateSingleTop(TransactionFormRoute(farmId = it)) },
+                        onTransactionClick = {
+                            navController.navigateSingleTop(TransactionFormRoute(transactionId = it))
+                        },
+                        onAddFarmClick = { navController.navigateSingleTop(FarmFormRoute()) }
+                    )
+                }
+                composable<TransactionFormRoute> {
+                    TransactionFormScreen(
+                        onFinished = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
                 composable<CommunityRoute> { CommunityScreen() }
                 composable<ProfileRoute> {
                     ProfileScreen(onBackClick = navController::navigateBack)
@@ -194,6 +259,16 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
         }
     }
 }
+
+private fun NavController.navigateToTab(tab: BottomTab) = navigate(tab.route) {
+    popUpTo<HomeRoute> { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+/** Opens the form that records this care as done. */
+private fun NavController.navigateToCare(care: DueCare) =
+    navigateSingleTop(HealthFormRoute(care.animalId, care.recordId, isDone = true))
 
 /** Replaces the whole back stack with [route]. */
 private fun NavController.navigateAsRoot(route: Any) = navigate(route) {

@@ -4,6 +4,10 @@ import com.farmtogether.app.feature.auth.data.AuthRepositoryImpl
 import com.farmtogether.app.feature.auth.domain.repository.AuthRepository
 import com.farmtogether.app.feature.farm.data.FarmRepositoryImpl
 import com.farmtogether.app.feature.farm.domain.repository.FarmRepository
+import com.farmtogether.app.feature.livestock.data.LivestockRepositoryImpl
+import com.farmtogether.app.feature.livestock.domain.repository.LivestockRepository
+import com.farmtogether.app.feature.money.data.MoneyRepositoryImpl
+import com.farmtogether.app.feature.money.domain.repository.MoneyRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,4 +23,10 @@ interface RepositoryModule
 
     @Binds
     fun bindFarmRepository(impl: FarmRepositoryImpl): FarmRepository
+
+    @Binds
+    fun bindLivestockRepository(impl: LivestockRepositoryImpl): LivestockRepository
+
+    @Binds
+    fun bindMoneyRepository(impl: MoneyRepositoryImpl): MoneyRepository
 }

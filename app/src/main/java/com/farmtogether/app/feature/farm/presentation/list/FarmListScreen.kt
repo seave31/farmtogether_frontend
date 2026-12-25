@@ -1,6 +1,6 @@
 package com.farmtogether.app.feature.farm.presentation.list
 
-import com.farmtogether.app.feature.farm.presentation.components.FarmSceneHeight
+import com.farmtogether.app.core.ui.scene.CompactSceneHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.farmtogether.app.R
+import com.farmtogether.app.core.ui.components.AddButton
 import com.farmtogether.app.core.ui.components.EmptyView
 import com.farmtogether.app.core.ui.components.ErrorView
 import com.farmtogether.app.core.ui.components.LoadingView
@@ -41,8 +39,6 @@ import com.farmtogether.app.core.ui.scene.FarmScene
 import com.farmtogether.app.core.ui.scene.SceneSheet
 import com.farmtogether.app.core.ui.scene.SheetTitle
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
-import com.farmtogether.app.core.ui.theme.FieldGreen
-import com.farmtogether.app.core.ui.theme.SunGold
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
 import com.farmtogether.app.core.util.formatArea
@@ -78,23 +74,13 @@ private fun FarmListContent(
 ) {
     SceneSheet(
         sunHeight = 0.6f,
-        sceneHeight = FarmSceneHeight,
+        sceneHeight = CompactSceneHeight,
         onBackClick = onBackClick,
         overlay = {
             if (state is UiState.Success) {
-                ExtendedFloatingActionButton(
+                AddButton(
+                    text = LanguageManager.getString("Add farm", "បន្ថែមកសិដ្ឋាន"),
                     onClick = onAddClick,
-                    shape = RoundedCornerShape(18.dp),
-                    containerColor = SunGold,
-                    contentColor = FieldGreen,
-                    icon = { Icon(painterResource(R.drawable.ic_plus), null, Modifier.size(20.dp)) },
-                    text = {
-                        Text(
-                            text = LanguageManager.getString("Add farm", "បន្ថែមកសិដ្ឋាន"),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()

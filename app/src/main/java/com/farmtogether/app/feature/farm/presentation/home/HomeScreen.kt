@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,13 +52,16 @@ import com.farmtogether.app.core.ui.scene.FarmScene
 import com.farmtogether.app.core.ui.scene.SceneControlColor
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.ui.theme.FieldGreen
-import com.farmtogether.app.core.ui.theme.SunGold
 import com.farmtogether.app.core.util.LanguageManager
+import com.farmtogether.app.core.util.UiState
+import com.farmtogether.app.feature.money.domain.model.Currency
+import com.farmtogether.app.feature.money.domain.model.MoneyTotals
+import com.farmtogether.app.feature.money.presentation.components.MoneySummaryCard
 import com.farmtogether.app.feature.community.presentation.CommunityForumSection
 import com.farmtogether.app.feature.farm.presentation.components.NavigationCard
-import com.farmtogether.app.feature.livestock.presentation.CareScheduleSection
+import com.farmtogether.app.feature.livestock.domain.model.DueCare
+import com.farmtogether.app.feature.livestock.presentation.components.CareSection
 import java.util.Calendar
-import java.util.Locale
 
 private val SheetOverlap = 28.dp
 
@@ -68,14 +69,37 @@ private val SheetOverlap = 28.dp
 @Composable
 fun HomeScreen(
     userName: String,
+    /** This month's money on all farms together. */
+    totals: UiState<List<MoneyTotals>>,
+    care: UiState<List<DueCare>>,
+    onRetry: () -> Unit,
     onProfileClick: () -> Unit,
     onFarmsClick: () -> Unit,
+    onMoneyClick: () -> Unit,
+    onAddMoneyClick: () -> Unit,
+    onCareClick: (DueCare) -> Unit,
+    onAddCareClick: () -> Unit,
+    onAllCareClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var hour by remember { mutableIntStateOf(currentHour()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hour = currentHour() }
 
-    HomeContent(hour, userName, onProfileClick, onFarmsClick, modifier)
+    HomeContent(
+        hour = hour,
+        userName = userName,
+        totals = totals,
+        care = care,
+        onRetry = onRetry,
+        onProfileClick = onProfileClick,
+        onFarmsClick = onFarmsClick,
+        onMoneyClick = onMoneyClick,
+        onAddMoneyClick = onAddMoneyClick,
+        onCareClick = onCareClick,
+        onAddCareClick = onAddCareClick,
+        onAllCareClick = onAllCareClick,
+        modifier = modifier
+    )
 }
 
 private fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -84,8 +108,16 @@ private fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY
 private fun HomeContent(
     hour: Int,
     userName: String,
+    totals: UiState<List<MoneyTotals>>,
+    care: UiState<List<DueCare>>,
+    onRetry: () -> Unit,
     onProfileClick: () -> Unit,
     onFarmsClick: () -> Unit,
+    onMoneyClick: () -> Unit,
+    onAddMoneyClick: () -> Unit,
+    onCareClick: (DueCare) -> Unit,
+    onAddCareClick: () -> Unit,
+    onAllCareClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -130,10 +162,21 @@ private fun HomeContent(
                         subtitle = LanguageManager.getString("Manage your farms and plots", "គ្រប់គ្រងកសិដ្ឋាន និងដីឡូត៍"),
                         onClick = onFarmsClick
                     )
-                    ProfitCard(income = 1_350_000, expense = 645_000)
-                    QuickActions()
+                    MoneySummaryCard(
+                        title = LanguageManager.getString("This month's profit", "ចំណេញខែនេះ"),
+                        totals = totals,
+                        onRetry = onRetry,
+                        onClick = onMoneyClick
+                    )
+                    QuickActions(onAddMoneyClick, onAddCareClick)
                     Spacer(modifier = Modifier.height(4.dp))
-                    CareScheduleSection()
+                    CareSection(
+                        care = care,
+                        onCareClick = onCareClick,
+                        onRetry = onRetry,
+                        limit = 3,
+                        onShowAll = onAllCareClick
+                    )
                     Spacer(modifier = Modifier.height(4.dp))
                     CommunityForumSection()
                 }
@@ -224,79 +267,20 @@ private fun SceneButton(modifier: Modifier = Modifier, content: @Composable () -
     }
 }
 
-// TODO: sample numbers until the money API is connected
 @Composable
-private fun ProfitCard(income: Int, expense: Int) {
-    val profit = income - expense
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = FieldGreen,
-        contentColor = Color.White,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = LanguageManager.getString("This month's profit", "ចំណេញខែនេះ"),
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White.copy(alpha = 0.8f)
-            )
-            Text(
-                text = formatRiel(profit),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            // All income: what was spent, and what is left of it
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(CircleShape)
-            ) {
-                BarPart(weight = profit, color = SunGold)
-                BarPart(weight = expense, color = Color.White.copy(alpha = 0.3f))
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row {
-                Amount(LanguageManager.getString("Income", "ចំណូល"), income, Modifier.weight(1f))
-                Amount(LanguageManager.getString("Expenses", "ចំណាយ"), expense, Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.BarPart(weight: Int, color: Color) = Box(
-    modifier = Modifier
-        .weight(weight.toFloat())
-        .fillMaxHeight()
-        .background(color)
-)
-
-@Composable
-private fun Amount(label: String, riel: Int, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
-        Text(text = formatRiel(riel), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-    }
-}
-
-private fun formatRiel(amount: Int): String = "៛" + String.format(Locale.US, "%,d", amount)
-
-@Composable
-private fun QuickActions() {
+private fun QuickActions(onAddMoneyClick: () -> Unit, onAddCareClick: () -> Unit) {
+    // TODO: post does nothing until the community API is connected
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuickAction(R.drawable.ic_wallet, LanguageManager.getString("+ Money", "+ ចំណាយ"), Modifier.weight(1f))
-        QuickAction(R.drawable.ic_both, LanguageManager.getString("+ Care", "+ ថែទាំ"), Modifier.weight(1f))
-        QuickAction(R.drawable.ic_person, LanguageManager.getString("+ Post", "+ ប្រកាស"), Modifier.weight(1f))
+        QuickAction(R.drawable.ic_wallet, LanguageManager.getString("+ Money", "+ ប្រាក់"), onAddMoneyClick, Modifier.weight(1f))
+        QuickAction(R.drawable.ic_both, LanguageManager.getString("+ Care", "+ ថែទាំ"), onAddCareClick, Modifier.weight(1f))
+        QuickAction(R.drawable.ic_person, LanguageManager.getString("+ Post", "+ ប្រកាស"), { }, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun QuickAction(iconRes: Int, title: String, modifier: Modifier = Modifier) {
+private fun QuickAction(iconRes: Int, title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        onClick = { },
+        onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -322,6 +306,19 @@ private fun QuickAction(iconRes: Int, title: String, modifier: Modifier = Modifi
 @Composable
 private fun HomeScreenPreview() {
     FarmTogetherTheme {
-        HomeContent(hour = 8, userName = "Sok Dara", onProfileClick = {}, onFarmsClick = {})
+        HomeContent(
+            hour = 8,
+            userName = "Sok Dara",
+            totals = UiState.Success(listOf(MoneyTotals(Currency.KHR, income = 1_350_000.0, expense = 645_000.0))),
+            care = UiState.Success(emptyList()),
+            onRetry = {},
+            onProfileClick = {},
+            onFarmsClick = {},
+            onMoneyClick = {},
+            onAddMoneyClick = {},
+            onCareClick = {},
+            onAddCareClick = {},
+            onAllCareClick = {}
+        )
     }
 }

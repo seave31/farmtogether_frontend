@@ -14,7 +14,7 @@ import com.farmtogether.app.core.ui.components.FormError
 import com.farmtogether.app.core.ui.components.PrimaryButton
 import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.util.LanguageManager
-import com.farmtogether.app.feature.farm.presentation.components.FormScaffold
+import com.farmtogether.app.core.ui.scene.FormScaffold
 
 @Composable
 fun FarmFormScreen(

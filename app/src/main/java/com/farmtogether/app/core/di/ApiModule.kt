@@ -2,6 +2,8 @@ package com.farmtogether.app.core.di
 
 import com.farmtogether.app.feature.auth.data.AuthApi
 import com.farmtogether.app.feature.farm.data.FarmApi
+import com.farmtogether.app.feature.livestock.data.LivestockApi
+import com.farmtogether.app.feature.money.data.MoneyApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,4 +24,12 @@ object ApiModule
     @Provides
     @Singleton
     fun provideFarmApi(retrofit: Retrofit): FarmApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideLivestockApi(retrofit: Retrofit): LivestockApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideMoneyApi(retrofit: Retrofit): MoneyApi = retrofit.create()
 }

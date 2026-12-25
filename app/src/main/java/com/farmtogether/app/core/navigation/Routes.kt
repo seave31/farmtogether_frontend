@@ -25,3 +25,24 @@ import kotlinx.serialization.Serializable
 
 /** Creates a plot on [farmId], or edits [plotId]. */
 @Serializable data class PlotFormRoute(val farmId: String, val plotId: String? = null)
+
+/** Adds a transaction, to [farmId] unless the user picks another farm, or edits [transactionId]. */
+@Serializable data class TransactionFormRoute(val farmId: String? = null, val transactionId: String? = null)
+
+@Serializable data class AnimalDetailRoute(val animalId: String)
+
+/** Adds animals to [farmId], or edits [animalId]. */
+@Serializable data class AnimalFormRoute(val farmId: String? = null, val animalId: String? = null)
+
+/**
+ * Adds a health record to [animalId], or to an animal the user picks when it is null.
+ * With [recordId] it edits that record, or, when [isDone], records that the care it was a reminder for is done.
+ */
+@Serializable data class HealthFormRoute(
+    val animalId: String? = null,
+    val recordId: String? = null,
+    val isDone: Boolean = false,
+)
+
+/** Adds a production log to [animalId], or edits [logId]. */
+@Serializable data class ProductionFormRoute(val animalId: String, val logId: String? = null)

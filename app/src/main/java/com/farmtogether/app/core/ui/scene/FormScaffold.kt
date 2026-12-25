@@ -1,4 +1,4 @@
-package com.farmtogether.app.feature.farm.presentation.components
+package com.farmtogether.app.core.ui.scene
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.farmtogether.app.core.ui.components.ErrorView
 import com.farmtogether.app.core.ui.components.LoadingView
-import com.farmtogether.app.core.ui.scene.SceneFormScaffold
 import com.farmtogether.app.core.util.UiState
 
-/** Layout of the farm and plot forms. The [content] appears once the item being edited has [loaded]. */
+/** Layout of the forms inside the app. The [content] appears once the item being edited has [loaded]. */
 @Composable
 fun FormScaffold(
     title: String,
@@ -26,7 +25,7 @@ fun FormScaffold(
         title = title,
         subtitle = subtitle,
         sunHeight = 0.6f,
-        sceneHeight = FarmSceneHeight,
+        sceneHeight = CompactSceneHeight,
         onBackClick = onBackClick
     ) {
         when (loaded) {
@@ -38,4 +37,4 @@ fun FormScaffold(
 }
 
 /** Lower than on the account screens: these are opened often, so the content comes first. */
-val FarmSceneHeight = 200.dp
+val CompactSceneHeight = 200.dp

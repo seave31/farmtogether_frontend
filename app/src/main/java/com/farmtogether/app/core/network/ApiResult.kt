@@ -22,6 +22,14 @@ inline fun <T, R> ApiResult<T>.map(transform: (T) -> R): ApiResult<R> = when(thi
     is ApiResult.NetworkError -> this
 }
 
+/** Continues with another call when this one succeeded; otherwise passes the failure on. */
+inline fun <T, R> ApiResult<T>.andThen(next: (T) -> ApiResult<R>): ApiResult<R> = when(this)
+{
+    is ApiResult.Success      -> next(data)
+    is ApiResult.Error        -> this
+    is ApiResult.NetworkError -> this
+}
+
 inline fun <T> ApiResult<T>.onSuccess(action: (T) -> Unit): ApiResult<T>
 {
     if(this is ApiResult.Success) action(data)
