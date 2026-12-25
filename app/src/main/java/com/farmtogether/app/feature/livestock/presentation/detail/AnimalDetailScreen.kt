@@ -3,24 +3,15 @@ package com.farmtogether.app.feature.livestock.presentation.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,31 +20,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.farmtogether.app.R
+import com.farmtogether.app.core.ui.components.DeleteButton
 import com.farmtogether.app.core.ui.components.ErrorView
 import com.farmtogether.app.core.ui.components.FormError
 import com.farmtogether.app.core.ui.components.LoadingView
-import com.farmtogether.app.core.ui.components.SecondaryButton
-import com.farmtogether.app.core.ui.components.SectionHeader
+import com.farmtogether.app.core.ui.components.NoRecords
+import com.farmtogether.app.core.ui.components.RecordsHeader
+import com.farmtogether.app.core.ui.components.ShowAllButton
+import com.farmtogether.app.core.ui.components.StatsCard
 import com.farmtogether.app.core.ui.scene.CompactSceneHeight
-import com.farmtogether.app.core.ui.scene.SceneControlColor
+import com.farmtogether.app.core.ui.scene.SceneEditButton
 import com.farmtogether.app.core.ui.scene.SceneSheet
 import com.farmtogether.app.core.ui.scene.SheetTitle
-import com.farmtogether.app.core.ui.theme.FieldGreen
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
 import com.farmtogether.app.core.util.formatDate
 import com.farmtogether.app.core.util.formatMoney
 import com.farmtogether.app.feature.farm.presentation.components.NavigationCard
-import com.farmtogether.app.feature.livestock.domain.model.Animal
-import com.farmtogether.app.feature.livestock.presentation.components.DeleteButton
 import com.farmtogether.app.feature.livestock.presentation.components.age
 import com.farmtogether.app.feature.livestock.presentation.components.displayName
 import com.farmtogether.app.feature.livestock.presentation.components.unitName
@@ -86,23 +75,7 @@ fun AnimalDetailScreen(
         onBackClick = onBackClick,
         trailing = {
             if (content is UiState.Success) {
-                TextButton(
-                    onClick = onEditClick,
-                    enabled = !state.isDeleting,
-                    colors = ButtonDefaults.textButtonColors(
-                        containerColor = SceneControlColor,
-                        contentColor = FieldGreen,
-                        disabledContainerColor = SceneControlColor
-                    ),
-                    modifier = Modifier.height(48.dp)
-                ) {
-                    Text(
-                        text = LanguageManager.getString("Edit", "កែប្រែ"),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
+                SceneEditButton(onClick = onEditClick, enabled = !state.isDeleting)
             }
         }
     ) {
@@ -157,10 +130,16 @@ private fun AnimalHistory(
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp)
             )
         }
-        item { AnimalStats(animal) }
+        item {
+            StatsCard(
+                LanguageManager.getString("Head", "ក្បាល") to animal.quantity.toString(),
+                LanguageManager.getString("Age", "អាយុ") to (animal.age() ?: "–"),
+                LanguageManager.getString("Status", "ស្ថានភាព") to animal.status.displayName()
+            )
+        }
 
         item {
-            HistoryHeader(LanguageManager.getString("Health", "សុខភាព"), onAddHealthClick, enabled = !isDeleting)
+            RecordsHeader(LanguageManager.getString("Health", "សុខភាព"), onAddHealthClick, enabled = !isDeleting)
         }
         if (data.health.isEmpty()) {
             item {
@@ -191,7 +170,7 @@ private fun AnimalHistory(
         }
 
         item {
-            HistoryHeader(
+            RecordsHeader(
                 LanguageManager.getString("Production", "ផលិតផល"), onAddProductionClick, enabled = !isDeleting
             )
         }
@@ -238,63 +217,5 @@ private fun AnimalHistory(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun HistoryHeader(title: String, onAddClick: () -> Unit, enabled: Boolean) {
-    SectionHeader(title = title, modifier = Modifier.padding(start = 4.dp, top = 10.dp)) {
-        FilledTonalButton(
-            onClick = onAddClick,
-            enabled = enabled,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        ) {
-            Text(LanguageManager.getString("+ Add", "+ បន្ថែម"), fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
-private fun NoRecords(message: String) {
-    Text(
-        text = message,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 4.dp)
-    )
-}
-
-@Composable
-private fun ShowAllButton(count: Int, onClick: () -> Unit) {
-    SecondaryButton(
-        text = LanguageManager.getString("Show all $count", "បង្ហាញទាំង $count"),
-        onClick = onClick
-    )
-}
-
-@Composable
-private fun AnimalStats(animal: Animal) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = FieldGreen,
-        contentColor = Color.White,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 18.dp)) {
-            Stat(LanguageManager.getString("Head", "ក្បាល"), animal.quantity.toString(), Modifier.weight(1f))
-            Stat(LanguageManager.getString("Age", "អាយុ"), animal.age() ?: "–", Modifier.weight(1f))
-            Stat(LanguageManager.getString("Status", "ស្ថានភាព"), animal.status.displayName(), Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
     }
 }

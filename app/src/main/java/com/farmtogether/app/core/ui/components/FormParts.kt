@@ -1,4 +1,4 @@
-package com.farmtogether.app.feature.livestock.presentation.components
+package com.farmtogether.app.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,8 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.farmtogether.app.core.ui.components.ChoiceChip
-import com.farmtogether.app.core.ui.components.ConfirmDialog
 import com.farmtogether.app.core.util.LanguageManager
 
 /** A label with chips below it, for choices that don't fit in one row. */

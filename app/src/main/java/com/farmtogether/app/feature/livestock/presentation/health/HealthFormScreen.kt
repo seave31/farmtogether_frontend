@@ -10,15 +10,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.farmtogether.app.R
 import com.farmtogether.app.core.ui.components.AppTextField
+import com.farmtogether.app.core.ui.components.ChipPicker
 import com.farmtogether.app.core.ui.components.DateField
+import com.farmtogether.app.core.ui.components.DeleteButton
 import com.farmtogether.app.core.ui.components.FormError
 import com.farmtogether.app.core.ui.components.PrimaryButton
 import com.farmtogether.app.core.ui.scene.FormScaffold
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.dayAfter
 import com.farmtogether.app.feature.livestock.domain.model.HealthType
-import com.farmtogether.app.feature.livestock.presentation.components.ChipPicker
-import com.farmtogether.app.feature.livestock.presentation.components.DeleteButton
 import com.farmtogether.app.feature.livestock.presentation.components.displayName
 
 @Composable

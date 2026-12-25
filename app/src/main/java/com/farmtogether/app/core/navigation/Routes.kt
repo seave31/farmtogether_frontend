@@ -46,3 +46,17 @@ import kotlinx.serialization.Serializable
 
 /** Adds a production log to [animalId], or edits [logId]. */
 @Serializable data class ProductionFormRoute(val animalId: String, val logId: String? = null)
+
+/** A plot and the crops planted on it. */
+@Serializable data class CropListRoute(val farmId: String, val plotId: String)
+
+@Serializable data class PlantingDetailRoute(val plantingId: String)
+
+/** Plants a crop on [plotId], or edits [plantingId]. */
+@Serializable data class PlantingFormRoute(val plotId: String? = null, val plantingId: String? = null)
+
+/** Adds an activity to [plantingId], or edits [activityId]. */
+@Serializable data class ActivityFormRoute(val plantingId: String, val activityId: String? = null)
+
+/** Adds a harvest to [plantingId], or edits [harvestId]. */
+@Serializable data class HarvestFormRoute(val plantingId: String, val harvestId: String? = null)

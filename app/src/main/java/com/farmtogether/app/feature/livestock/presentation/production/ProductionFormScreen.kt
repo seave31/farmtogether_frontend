@@ -12,12 +12,12 @@ import com.farmtogether.app.R
 import com.farmtogether.app.core.ui.components.AppTextField
 import com.farmtogether.app.core.ui.components.ChoiceRow
 import com.farmtogether.app.core.ui.components.DateField
+import com.farmtogether.app.core.ui.components.DeleteButton
 import com.farmtogether.app.core.ui.components.FormError
 import com.farmtogether.app.core.ui.components.PrimaryButton
 import com.farmtogether.app.core.ui.scene.FormScaffold
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.feature.livestock.domain.model.ProductionType
-import com.farmtogether.app.feature.livestock.presentation.components.DeleteButton
 import com.farmtogether.app.feature.livestock.presentation.components.displayName
 import com.farmtogether.app.feature.livestock.presentation.components.unitName
 

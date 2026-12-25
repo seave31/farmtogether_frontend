@@ -16,7 +16,7 @@ import com.farmtogether.app.feature.livestock.domain.model.ProductionType
 import com.farmtogether.app.feature.livestock.domain.model.Species
 import com.farmtogether.app.feature.livestock.presentation.animal.AnimalFormViewModel
 import com.farmtogether.app.feature.livestock.presentation.components.age
-import com.farmtogether.app.feature.livestock.presentation.components.dueText
+import com.farmtogether.app.core.util.dueText
 import com.farmtogether.app.feature.livestock.presentation.detail.AnimalDetailViewModel
 import com.farmtogether.app.feature.livestock.presentation.health.HealthFormViewModel
 import com.farmtogether.app.feature.livestock.presentation.production.ProductionFormViewModel

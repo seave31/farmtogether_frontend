@@ -1,6 +1,7 @@
 package com.farmtogether.app.core.di
 
 import com.farmtogether.app.feature.auth.data.AuthApi
+import com.farmtogether.app.feature.crop.data.CropApi
 import com.farmtogether.app.feature.farm.data.FarmApi
 import com.farmtogether.app.feature.livestock.data.LivestockApi
 import com.farmtogether.app.feature.money.data.MoneyApi
@@ -8,9 +9,9 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import retrofit2.Retrofit
 import retrofit2.create
-import javax.inject.Singleton
 
 /** Every feature's Retrofit interface. */
 @Module
@@ -24,6 +25,10 @@ object ApiModule
     @Provides
     @Singleton
     fun provideFarmApi(retrofit: Retrofit): FarmApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideCropApi(retrofit: Retrofit): CropApi = retrofit.create()
 
     @Provides
     @Singleton

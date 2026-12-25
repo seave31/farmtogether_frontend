@@ -280,7 +280,7 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
 private fun Plot.summary(): String = listOfNotNull(
     areaHa?.let { "${formatArea(it)} ${LanguageManager.getString("ha", "ហិកតា")}" },
     soilType
-).joinToString(" · ").ifEmpty { LanguageManager.getString("Tap to add details", "ចុចដើម្បីបន្ថែមព័ត៌មាន") }
+).joinToString(" · ").ifEmpty { LanguageManager.getString("Tap to see its crops", "ចុចដើម្បីមើលដំណាំ") }
 
 @Preview(showBackground = true)
 @Composable

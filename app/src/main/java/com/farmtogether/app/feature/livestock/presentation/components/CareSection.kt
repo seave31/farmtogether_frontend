@@ -30,6 +30,7 @@ import com.farmtogether.app.core.ui.components.SectionHeader
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
 import com.farmtogether.app.core.util.daysBetween
+import com.farmtogether.app.core.util.dueText
 import com.farmtogether.app.core.util.today
 import com.farmtogether.app.feature.livestock.domain.model.DueCare
 import com.farmtogether.app.feature.livestock.presentation.CARE_DAYS

@@ -37,8 +37,8 @@ data class PlotFormUiState(
     val formError: UiText? = null,
     /** Saving or deleting. */
     val isBusy: Boolean = false,
-    /** Saved or deleted. */
-    val isFinished: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false,
 )
 
 /** Creates, edits or deletes a plot. */
@@ -110,7 +110,7 @@ class PlotFormViewModel @Inject constructor(
             else farmRepository.updatePlot(plotId, name, area, soilType)
 
             result
-                .onSuccess { _state.update { it.copy(isFinished = true) } }
+                .onSuccess { _state.update { it.copy(isSaved = true) } }
                 .onFailure { failure ->
                     _state.update {
                         it.copy(
@@ -131,7 +131,7 @@ class PlotFormViewModel @Inject constructor(
         _state.update { it.copy(isBusy = true, formError = null) }
         viewModelScope.launch {
             farmRepository.deletePlot(plotId)
-                .onSuccess { _state.update { it.copy(isFinished = true) } }
+                .onSuccess { _state.update { it.copy(isDeleted = true) } }
                 .onFailure { failure -> _state.update { it.copy(isBusy = false, formError = failure.toUiText()) } }
         }
     }

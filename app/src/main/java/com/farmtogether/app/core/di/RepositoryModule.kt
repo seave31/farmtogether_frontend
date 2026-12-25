@@ -2,6 +2,8 @@ package com.farmtogether.app.core.di
 
 import com.farmtogether.app.feature.auth.data.AuthRepositoryImpl
 import com.farmtogether.app.feature.auth.domain.repository.AuthRepository
+import com.farmtogether.app.feature.crop.data.CropRepositoryImpl
+import com.farmtogether.app.feature.crop.domain.repository.CropRepository
 import com.farmtogether.app.feature.farm.data.FarmRepositoryImpl
 import com.farmtogether.app.feature.farm.domain.repository.FarmRepository
 import com.farmtogether.app.feature.livestock.data.LivestockRepositoryImpl
@@ -23,6 +25,9 @@ interface RepositoryModule
 
     @Binds
     fun bindFarmRepository(impl: FarmRepositoryImpl): FarmRepository
+
+    @Binds
+    fun bindCropRepository(impl: CropRepositoryImpl): CropRepository
 
     @Binds
     fun bindLivestockRepository(impl: LivestockRepositoryImpl): LivestockRepository

@@ -3,6 +3,7 @@ package com.farmtogether.app.feature.money.presentation
 import androidx.compose.runtime.getValue
 import com.farmtogether.app.core.network.ApiResult
 import com.farmtogether.app.feature.farm.domain.model.Farm
+import com.farmtogether.app.feature.farm.domain.model.Plot
 import com.farmtogether.app.feature.farm.domain.repository.FarmRepository
 import com.farmtogether.app.feature.money.domain.model.Category
 import com.farmtogether.app.feature.money.domain.model.Currency
@@ -58,7 +59,7 @@ class FakeMoneyRepository: MoneyRepository
     }
 }
 
-/** Only answers the list of farms. */
+/** Only answers the list of farms and single plots. */
 class FakeFarms(var farms: List<Farm>): FarmRepository
 {
     override suspend fun getFarms(): ApiResult<List<Farm>> = ApiResult.Success(farms)
@@ -68,7 +69,7 @@ class FakeFarms(var farms: List<Farm>): FarmRepository
     override suspend fun updateFarm(farmId: String, name: String, province: String, areaHa: Double?) = error("Not used")
     override suspend fun deleteFarm(farmId: String) = error("Not used")
     override suspend fun getPlots(farmId: String) = error("Not used")
-    override suspend fun getPlot(plotId: String) = error("Not used")
+    override suspend fun getPlot(plotId: String) = ApiResult.Success(Plot(plotId, "f1", "North field", 1.0, "Clay"))
     override suspend fun createPlot(farmId: String, name: String, areaHa: Double?, soilType: String?) = error("Not used")
     override suspend fun updatePlot(plotId: String, name: String, areaHa: Double?, soilType: String?) = error("Not used")
     override suspend fun deletePlot(plotId: String) = error("Not used")

@@ -36,6 +36,11 @@ import com.farmtogether.app.feature.auth.presentation.profile.ProfileScreen
 import com.farmtogether.app.feature.auth.presentation.register.RegisterScreen
 import com.farmtogether.app.feature.auth.presentation.welcome.WelcomeScreen
 import com.farmtogether.app.feature.community.presentation.CommunityScreen
+import com.farmtogether.app.feature.crop.presentation.activity.ActivityFormScreen
+import com.farmtogether.app.feature.crop.presentation.harvest.HarvestFormScreen
+import com.farmtogether.app.feature.crop.presentation.list.CropListScreen
+import com.farmtogether.app.feature.crop.presentation.planting.PlantingDetailScreen
+import com.farmtogether.app.feature.crop.presentation.planting.PlantingFormScreen
 import com.farmtogether.app.feature.farm.presentation.detail.FarmDetailScreen
 import com.farmtogether.app.feature.farm.presentation.form.FarmFormScreen
 import com.farmtogether.app.feature.farm.presentation.home.HomeScreen
@@ -238,7 +243,7 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
                     FarmDetailScreen(
                         onEditClick = { navController.navigateSingleTop(FarmFormRoute(farmId)) },
                         onAddPlotClick = { navController.navigateSingleTop(PlotFormRoute(farmId)) },
-                        onPlotClick = { navController.navigateSingleTop(PlotFormRoute(farmId, plotId = it)) },
+                        onPlotClick = { navController.navigateSingleTop(CropListRoute(farmId, plotId = it)) },
                         onDeleted = { navController.popBackStack() },
                         onBackClick = navController::navigateBack
                     )
@@ -251,6 +256,50 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
                 }
                 composable<PlotFormRoute> {
                     PlotFormScreen(
+                        onSaved = { navController.popBackStack() },
+                        // The screen below may show the plot that is gone now
+                        onDeleted = { navController.popBackStack<FarmDetailRoute>(inclusive = false) },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+
+                composable<CropListRoute> { entry ->
+                    val (farmId, plotId) = entry.toRoute<CropListRoute>()
+                    CropListScreen(
+                        onEditPlotClick = { navController.navigateSingleTop(PlotFormRoute(farmId, plotId)) },
+                        onAddClick = { navController.navigateSingleTop(PlantingFormRoute(plotId = plotId)) },
+                        onPlantingClick = { navController.navigateSingleTop(PlantingDetailRoute(it)) },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<PlantingDetailRoute> { entry ->
+                    val plantingId = entry.toRoute<PlantingDetailRoute>().plantingId
+                    PlantingDetailScreen(
+                        onEditClick = { navController.navigateSingleTop(PlantingFormRoute(plantingId = plantingId)) },
+                        onAddActivityClick = { navController.navigateSingleTop(ActivityFormRoute(plantingId)) },
+                        onActivityClick = {
+                            navController.navigateSingleTop(ActivityFormRoute(plantingId, activityId = it))
+                        },
+                        onAddHarvestClick = { navController.navigateSingleTop(HarvestFormRoute(plantingId)) },
+                        onHarvestClick = { navController.navigateSingleTop(HarvestFormRoute(plantingId, harvestId = it)) },
+                        onDeleted = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<PlantingFormRoute> {
+                    PlantingFormScreen(
+                        onSaved = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<ActivityFormRoute> {
+                    ActivityFormScreen(
+                        onFinished = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<HarvestFormRoute> {
+                    HarvestFormScreen(
                         onFinished = { navController.popBackStack() },
                         onBackClick = navController::navigateBack
                     )

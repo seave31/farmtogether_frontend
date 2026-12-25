@@ -28,14 +28,16 @@ import com.farmtogether.app.core.ui.scene.FormScaffold
 
 @Composable
 fun PlotFormScreen(
-    onFinished: () -> Unit,
+    onSaved: () -> Unit,
+    onDeleted: () -> Unit,
     onBackClick: () -> Unit,
     viewModel: PlotFormViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.isFinished) {
-        if (state.isFinished) onFinished()
+    LaunchedEffect(state.isSaved, state.isDeleted) {
+        if (state.isSaved) onSaved()
+        if (state.isDeleted) onDeleted()
     }
 
     PlotFormContent(

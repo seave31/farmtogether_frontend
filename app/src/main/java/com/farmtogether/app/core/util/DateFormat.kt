@@ -67,7 +67,9 @@ fun utcMillisToDate(millis: Long): String = utcCalendar().apply { timeInMillis =
 /** Whole days from [from] to [to]; negative when [to] is earlier. */
 fun daysBetween(from: String, to: String): Int = ((dateToUtcMillis(to) - dateToUtcMillis(from)) / 86_400_000L).toInt()
 
-fun dayAfter(date: String): String = utcMillisToDate(dateToUtcMillis(date) + 86_400_000L)
+fun daysAfter(date: String, days: Int): String = utcMillisToDate(dateToUtcMillis(date) + days * 86_400_000L)
+
+fun dayAfter(date: String): String = daysAfter(date, 1)
 
 private fun utcCalendar(): Calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { clear() }
 
