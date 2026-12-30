@@ -54,13 +54,14 @@ import com.farmtogether.app.core.ui.theme.FarmTogetherTheme
 import com.farmtogether.app.core.ui.theme.FieldGreen
 import com.farmtogether.app.core.util.LanguageManager
 import com.farmtogether.app.core.util.UiState
-import com.farmtogether.app.feature.money.domain.model.Currency
-import com.farmtogether.app.feature.money.domain.model.MoneyTotals
-import com.farmtogether.app.feature.money.presentation.components.MoneySummaryCard
-import com.farmtogether.app.feature.community.presentation.CommunityForumSection
+import com.farmtogether.app.feature.community.domain.model.QuestionSummary
+import com.farmtogether.app.feature.community.presentation.components.LatestQuestions
 import com.farmtogether.app.feature.farm.presentation.components.NavigationCard
 import com.farmtogether.app.feature.livestock.domain.model.DueCare
 import com.farmtogether.app.feature.livestock.presentation.components.CareSection
+import com.farmtogether.app.feature.money.domain.model.Currency
+import com.farmtogether.app.feature.money.domain.model.MoneyTotals
+import com.farmtogether.app.feature.money.presentation.components.MoneySummaryCard
 import java.util.Calendar
 
 private val SheetOverlap = 28.dp
@@ -72,6 +73,7 @@ fun HomeScreen(
     /** This month's money on all farms together. */
     totals: UiState<List<MoneyTotals>>,
     care: UiState<List<DueCare>>,
+    questions: UiState<List<QuestionSummary>>,
     onRetry: () -> Unit,
     onProfileClick: () -> Unit,
     onFarmsClick: () -> Unit,
@@ -80,6 +82,9 @@ fun HomeScreen(
     onCareClick: (DueCare) -> Unit,
     onAddCareClick: () -> Unit,
     onAllCareClick: () -> Unit,
+    onQuestionClick: (questionId: String) -> Unit,
+    onAskClick: () -> Unit,
+    onAllQuestionsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var hour by remember { mutableIntStateOf(currentHour()) }
@@ -90,6 +95,7 @@ fun HomeScreen(
         userName = userName,
         totals = totals,
         care = care,
+        questions = questions,
         onRetry = onRetry,
         onProfileClick = onProfileClick,
         onFarmsClick = onFarmsClick,
@@ -98,6 +104,9 @@ fun HomeScreen(
         onCareClick = onCareClick,
         onAddCareClick = onAddCareClick,
         onAllCareClick = onAllCareClick,
+        onQuestionClick = onQuestionClick,
+        onAskClick = onAskClick,
+        onAllQuestionsClick = onAllQuestionsClick,
         modifier = modifier
     )
 }
@@ -110,6 +119,7 @@ private fun HomeContent(
     userName: String,
     totals: UiState<List<MoneyTotals>>,
     care: UiState<List<DueCare>>,
+    questions: UiState<List<QuestionSummary>>,
     onRetry: () -> Unit,
     onProfileClick: () -> Unit,
     onFarmsClick: () -> Unit,
@@ -118,6 +128,9 @@ private fun HomeContent(
     onCareClick: (DueCare) -> Unit,
     onAddCareClick: () -> Unit,
     onAllCareClick: () -> Unit,
+    onQuestionClick: (questionId: String) -> Unit,
+    onAskClick: () -> Unit,
+    onAllQuestionsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -168,7 +181,7 @@ private fun HomeContent(
                         onRetry = onRetry,
                         onClick = onMoneyClick
                     )
-                    QuickActions(onAddMoneyClick, onAddCareClick)
+                    QuickActions(onAddMoneyClick, onAddCareClick, onAskClick)
                     Spacer(modifier = Modifier.height(4.dp))
                     CareSection(
                         care = care,
@@ -178,7 +191,7 @@ private fun HomeContent(
                         onShowAll = onAllCareClick
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    CommunityForumSection()
+                    LatestQuestions(questions, onQuestionClick, onRetry, onShowAll = onAllQuestionsClick)
                 }
             }
         }
@@ -268,12 +281,11 @@ private fun SceneButton(modifier: Modifier = Modifier, content: @Composable () -
 }
 
 @Composable
-private fun QuickActions(onAddMoneyClick: () -> Unit, onAddCareClick: () -> Unit) {
-    // TODO: post does nothing until the community API is connected
+private fun QuickActions(onAddMoneyClick: () -> Unit, onAddCareClick: () -> Unit, onAskClick: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         QuickAction(R.drawable.ic_wallet, LanguageManager.getString("+ Money", "+ ប្រាក់"), onAddMoneyClick, Modifier.weight(1f))
         QuickAction(R.drawable.ic_both, LanguageManager.getString("+ Care", "+ ថែទាំ"), onAddCareClick, Modifier.weight(1f))
-        QuickAction(R.drawable.ic_person, LanguageManager.getString("+ Post", "+ ប្រកាស"), { }, Modifier.weight(1f))
+        QuickAction(R.drawable.ic_person, LanguageManager.getString("+ Post", "+ ប្រកាស"), onAskClick, Modifier.weight(1f))
     }
 }
 
@@ -311,6 +323,7 @@ private fun HomeScreenPreview() {
             userName = "Sok Dara",
             totals = UiState.Success(listOf(MoneyTotals(Currency.KHR, income = 1_350_000.0, expense = 645_000.0))),
             care = UiState.Success(emptyList()),
+            questions = UiState.Success(emptyList()),
             onRetry = {},
             onProfileClick = {},
             onFarmsClick = {},
@@ -318,7 +331,10 @@ private fun HomeScreenPreview() {
             onAddMoneyClick = {},
             onCareClick = {},
             onAddCareClick = {},
-            onAllCareClick = {}
+            onAllCareClick = {},
+            onQuestionClick = {},
+            onAskClick = {},
+            onAllQuestionsClick = {}
         )
     }
 }

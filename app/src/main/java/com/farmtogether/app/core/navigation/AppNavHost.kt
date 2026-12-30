@@ -36,6 +36,9 @@ import com.farmtogether.app.feature.auth.presentation.profile.ProfileScreen
 import com.farmtogether.app.feature.auth.presentation.register.RegisterScreen
 import com.farmtogether.app.feature.auth.presentation.welcome.WelcomeScreen
 import com.farmtogether.app.feature.community.presentation.CommunityScreen
+import com.farmtogether.app.feature.community.presentation.form.QuestionFormScreen
+import com.farmtogether.app.feature.community.presentation.question.QuestionScreen
+import com.farmtogether.app.feature.community.presentation.reply.ReplyFormScreen
 import com.farmtogether.app.feature.crop.presentation.activity.ActivityFormScreen
 import com.farmtogether.app.feature.crop.presentation.harvest.HarvestFormScreen
 import com.farmtogether.app.feature.crop.presentation.list.CropListScreen
@@ -156,16 +159,21 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
                     val user by viewModel.user.collectAsStateWithLifecycle()
                     val totals by viewModel.totals.collectAsStateWithLifecycle()
                     val care by viewModel.care.collectAsStateWithLifecycle()
+                    val questions by viewModel.questions.collectAsStateWithLifecycle()
                     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
                     HomeScreen(
                         userName = user?.fullName.orEmpty(),
                         totals = totals,
                         care = care,
+                        questions = questions,
                         onRetry = viewModel::load,
                         onMoneyClick = { navController.navigateToTab(BottomTab.MONEY) },
                         onAddMoneyClick = { navController.navigateSingleTop(TransactionFormRoute()) },
                         onCareClick = navController::navigateToCare,
                         onAddCareClick = { navController.navigateSingleTop(HealthFormRoute()) },
+                        onQuestionClick = { navController.navigateSingleTop(QuestionRoute(it)) },
+                        onAskClick = { navController.navigateSingleTop(QuestionFormRoute()) },
+                        onAllQuestionsClick = { navController.navigateToTab(BottomTab.COMMUNITY) },
                         onAllCareClick = { navController.navigateToTab(BottomTab.LIVESTOCK) },
                         onProfileClick = { navController.navigateSingleTop(ProfileRoute) },
                         onFarmsClick = { navController.navigateSingleTop(FarmListRoute) }
@@ -226,7 +234,33 @@ private fun AppNavigation(sessionManager: SessionManager, sessionState: SessionS
                         onBackClick = navController::navigateBack
                     )
                 }
-                composable<CommunityRoute> { CommunityScreen() }
+                composable<CommunityRoute> {
+                    CommunityScreen(
+                        onQuestionClick = { navController.navigateSingleTop(QuestionRoute(it)) },
+                        onAskClick = { navController.navigateSingleTop(QuestionFormRoute()) }
+                    )
+                }
+                composable<QuestionRoute> { entry ->
+                    val questionId = entry.toRoute<QuestionRoute>().questionId
+                    QuestionScreen(
+                        onEditClick = { navController.navigateSingleTop(QuestionFormRoute(questionId)) },
+                        onReplyClick = navController::navigateSingleTop,
+                        onDeleted = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<QuestionFormRoute> {
+                    QuestionFormScreen(
+                        onSaved = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
+                composable<ReplyFormRoute> {
+                    ReplyFormScreen(
+                        onFinished = { navController.popBackStack() },
+                        onBackClick = navController::navigateBack
+                    )
+                }
                 composable<ProfileRoute> {
                     ProfileScreen(onBackClick = navController::navigateBack)
                 }

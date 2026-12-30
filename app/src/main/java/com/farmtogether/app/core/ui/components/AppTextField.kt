@@ -39,6 +39,7 @@ import com.farmtogether.app.core.util.LanguageManager
 /**
  * Labelled text field with an optional [error] underneath.
  * With [isPassword] the text is hidden behind a show/hide button.
+ * With more than one of [minLines] the field grows with its text, and has no icon.
  * [onDone] runs from the keyboard's action key; without it the key moves to the next field.
  */
 @Composable
@@ -55,6 +56,7 @@ fun AppTextField(
     keyboardType: KeyboardType = if (isPassword) KeyboardType.Password else KeyboardType.Text,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
     autofill: ContentType? = null,
+    minLines: Int = 1,
     onDone: (() -> Unit)? = null
 ) {
     var isRevealed by rememberSaveable { mutableStateOf(false) }
@@ -72,16 +74,19 @@ fun AppTextField(
             onValueChange = onValueChange,
             enabled = enabled,
             isError = error != null,
-            singleLine = true,
+            singleLine = minLines == 1,
+            minLines = minLines,
             shape = RoundedCornerShape(14.dp),
             placeholder = { Text(placeholder) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-            },
+            leadingIcon = if (minLines == 1) {
+                {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            } else null,
             trailingIcon = if (isPassword) {
                 {
                     IconButton(onClick = { isRevealed = !isRevealed }) {
@@ -110,7 +115,11 @@ fun AppTextField(
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType,
                 capitalization = capitalization,
-                imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next
+                imeAction = when {
+                    minLines > 1 -> ImeAction.Default
+                    onDone != null -> ImeAction.Done
+                    else -> ImeAction.Next
+                }
             ),
             // Null keeps the default action (close the keyboard / next field)
             keyboardActions = KeyboardActions(onDone = onDone?.let { done -> { defaultKeyboardAction(ImeAction.Done); done() } }),

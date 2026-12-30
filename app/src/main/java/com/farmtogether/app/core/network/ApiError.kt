@@ -28,6 +28,7 @@ data class ApiError(
         const val ACCOUNT_SUSPENDED = "ACCOUNT_SUSPENDED"
         const val PHONE_TAKEN = "PHONE_TAKEN"
         const val EMAIL_TAKEN = "EMAIL_TAKEN"
+        const val QUESTION_CLOSED = "QUESTION_CLOSED"
         const val TOO_MANY_ATTEMPTS = "TOO_MANY_ATTEMPTS"
 
         private val json = Json { ignoreUnknownKeys = true }

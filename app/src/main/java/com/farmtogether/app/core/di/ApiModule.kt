@@ -1,6 +1,7 @@
 package com.farmtogether.app.core.di
 
 import com.farmtogether.app.feature.auth.data.AuthApi
+import com.farmtogether.app.feature.community.data.CommunityApi
 import com.farmtogether.app.feature.crop.data.CropApi
 import com.farmtogether.app.feature.farm.data.FarmApi
 import com.farmtogether.app.feature.livestock.data.LivestockApi
@@ -25,6 +26,10 @@ object ApiModule
     @Provides
     @Singleton
     fun provideFarmApi(retrofit: Retrofit): FarmApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideCommunityApi(retrofit: Retrofit): CommunityApi = retrofit.create()
 
     @Provides
     @Singleton

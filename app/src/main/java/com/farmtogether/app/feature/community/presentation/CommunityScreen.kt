@@ -1,145 +1,155 @@
 package com.farmtogether.app.feature.community.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.farmtogether.app.core.ui.components.SectionHeader
-import com.farmtogether.app.core.ui.theme.FieldGreen
-import com.farmtogether.app.core.ui.theme.SunGold
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.farmtogether.app.R
+import com.farmtogether.app.core.ui.components.AddButton
+import com.farmtogether.app.core.ui.components.AppTextField
+import com.farmtogether.app.core.ui.components.ChoiceChip
+import com.farmtogether.app.core.ui.components.ChoiceRow
+import com.farmtogether.app.core.ui.components.EmptyView
+import com.farmtogether.app.core.ui.components.ErrorView
+import com.farmtogether.app.core.ui.components.FormError
+import com.farmtogether.app.core.ui.components.LoadingView
+import com.farmtogether.app.core.ui.components.SecondaryButton
 import com.farmtogether.app.core.util.LanguageManager
+import com.farmtogether.app.core.util.UiState
+import com.farmtogether.app.feature.community.domain.model.QuestionPage
+import com.farmtogether.app.feature.community.presentation.components.QuestionCard
+
+/** How many popular tags are offered. */
+private const val SHOWN_TAGS = 12
 
 @Composable
-fun CommunityScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
+fun CommunityScreen(
+    onQuestionClick: (questionId: String) -> Unit,
+    onAskClick: () -> Unit,
+    viewModel: CommunityViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
+
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
-        CommunityForumSection()
+        LazyColumn(
+            // Room at the end so the button never covers the last question
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxHeight()
+                .widthIn(max = 600.dp)
+        ) {
+            item(key = "search") {
+                AppTextField(
+                    label = LanguageManager.getString("Search the community", "ស្វែងរកក្នុងសហគមន៍"),
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    icon = R.drawable.ic_search,
+                    placeholder = LanguageManager.getString("Rice pests", "សត្វល្អិតស្រូវ"),
+                    onDone = {}
+                )
+            }
+            item(key = "filter") {
+                ChoiceRow(
+                    options = listOf(
+                        QuestionFilter.ALL to LanguageManager.getString("All", "ទាំងអស់"),
+                        QuestionFilter.OPEN to LanguageManager.getString("Open", "កំពុងបើក"),
+                        QuestionFilter.MINE to LanguageManager.getString("Mine", "របស់ខ្ញុំ")
+                    ),
+                    selected = state.filter,
+                    onSelect = viewModel::onFilterChange
+                )
+            }
+            if (state.tags.isNotEmpty()) {
+                item(key = "tags") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState())
+                    ) {
+                        state.tags.take(SHOWN_TAGS).forEach { tag ->
+                            ChoiceChip("#$tag", isSelected = tag == state.tag, onClick = { viewModel.onTagClick(tag) })
+                        }
+                    }
+                }
+            }
+            when (val content = state.content) {
+                UiState.Loading -> item { LoadingView(Modifier.padding(vertical = 48.dp)) }
+                is UiState.Error -> item { ErrorView(content.message.text, viewModel::load) }
+                is UiState.Success -> questions(content.data, state, onQuestionClick, viewModel::loadMore)
+            }
+        }
+        AddButton(
+            text = LanguageManager.getString("Ask", "សួរ"),
+            onClick = onAskClick,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+        )
     }
 }
 
-@Composable
-fun CommunityForumSection() {
-    val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(LanguageManager.getString("From the community", "សហគមន៍")) {
-            TextButton(onClick = { }) {
-                Text(
-                    text = LanguageManager.getString("View all", "មើលទាំងអស់"),
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onPrimaryContainer
+private fun LazyListScope.questions(
+    page: QuestionPage,
+    state: CommunityUiState,
+    onQuestionClick: (questionId: String) -> Unit,
+    onLoadMore: () -> Unit
+) {
+    if (page.questions.isEmpty()) {
+        item {
+            EmptyView(
+                icon = R.drawable.ic_person,
+                title = LanguageManager.getString("No questions found", "រកមិនឃើញសំណួរ"),
+                message = LanguageManager.getString(
+                    "Ask a question and other farmers can help you.",
+                    "សូមសួរសំណួរ ដើម្បីឱ្យកសិករផ្សេងទៀតជួយអ្នក។"
                 )
-            }
+            )
         }
-
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = colors.surface,
-            shadowElevation = 1.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(colors.primaryContainer)
-                    ) {
-                        Text(
-                            text = LanguageManager.getString("S", "ស"),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onPrimaryContainer
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 12.dp)
-                    ) {
-                        Text(
-                            text = LanguageManager.getString("Sok Dara", "សុខ ដារ៉ា"),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSurface
-                        )
-                        Text(
-                            text = LanguageManager.getString("Takeo · 2 hours ago", "តាកែវ · 2 ម៉ោងមុន"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                    Text(
-                        text = LanguageManager.getString("Needs help", "សុំជំនួយ"),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = FieldGreen,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(SunGold)
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-                Text(
-                    text = LanguageManager.getString("Are my chickens sick?", "មានជំងឺអ្វី ៖ មាន់ឈឺខុសធម្មតា?"),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface
+        return
+    }
+    items(page.questions, key = { it.id }) { QuestionCard(it, onClick = { onQuestionClick(it.id) }) }
+    if (page.nextCursor != null) {
+        item {
+            Column {
+                state.loadMoreError?.let { FormError(message = it.text) }
+                SecondaryButton(
+                    text = if (state.isLoadingMore) {
+                        LanguageManager.getString("Loading…", "កំពុងផ្ទុក…")
+                    } else {
+                        LanguageManager.getString("Show more", "បង្ហាញបន្ថែម")
+                    },
+                    onClick = onLoadMore
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = LanguageManager.getString(
-                        "My chickens are sick. What should I do? It started yesterday with loss of appetite.",
-                        "មាន់របស់ខ្ញុំឈឺអត់ស៊ីចំណី តើខ្ញុំគួរធ្វើដូចម្តេច? វាបានចាប់ផ្តើមតាំងពីម្សិលមិញមក។"
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = LanguageManager.getString("2 comments · 14 likes", "2 មតិ · 14 ចូលចិត្ត"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { }) {
-                        Text(
-                            text = LanguageManager.getString("Reply", "ឆ្លើយតប"),
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onPrimaryContainer
-                        )
-                    }
-                }
             }
         }
     }

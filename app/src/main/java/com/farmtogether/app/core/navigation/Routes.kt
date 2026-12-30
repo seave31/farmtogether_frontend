@@ -60,3 +60,19 @@ import kotlinx.serialization.Serializable
 
 /** Adds a harvest to [plantingId], or edits [harvestId]. */
 @Serializable data class HarvestFormRoute(val plantingId: String, val harvestId: String? = null)
+
+@Serializable data class QuestionRoute(val questionId: String)
+
+/** Asks a question, or edits [questionId]. */
+@Serializable data class QuestionFormRoute(val questionId: String? = null)
+
+/**
+ * Writes an answer to [questionId], or edits [answerId].
+ * With [isComment] it is about a comment on [answerId] instead: a new one, or [commentId].
+ */
+@Serializable data class ReplyFormRoute(
+    val questionId: String,
+    val answerId: String? = null,
+    val commentId: String? = null,
+    val isComment: Boolean = false,
+)
