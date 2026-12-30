@@ -13,7 +13,7 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** Farm and plot endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/). */
+/** Farm and plot endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/). */
 interface FarmApi
 {
     @GET("farms")

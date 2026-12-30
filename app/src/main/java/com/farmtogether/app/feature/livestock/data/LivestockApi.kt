@@ -16,7 +16,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Animal, health and production endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/). */
+/** Animal, health and production endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/). */
 interface LivestockApi
 {
     @GET("farms/{farmId}/animals")

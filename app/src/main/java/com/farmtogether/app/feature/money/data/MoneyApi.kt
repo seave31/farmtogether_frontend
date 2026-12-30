@@ -15,7 +15,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Category, transaction and summary endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/). */
+/** Category, transaction and summary endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/). */
 interface MoneyApi
 {
     @GET("categories")

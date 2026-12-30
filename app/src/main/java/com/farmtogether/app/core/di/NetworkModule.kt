@@ -19,6 +19,10 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+// Backend address. Must end with "/".
+// If the IP changes, also update res/xml/network_security_config.xml.
+private const val BASE_URL = "http://192.168.0.119:3000/api/v1/"
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule
@@ -30,7 +34,7 @@ object NetworkModule
 
     @Provides
     @BaseUrl
-    fun provideBaseUrl(): String = BuildConfig.BASE_URL
+    fun provideBaseUrl(): String = BASE_URL
 
     @Provides
     @Singleton

@@ -21,11 +21,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // Local backend, by the computer's address on the Wi-Fi network. The phone must be on the same network.
-        // If the address changes, update it here and in res/xml/network_security_config.xml.
-        // Retrofit requires a base URL with a path to end in "/".
-        buildConfigField("String", "BASE_URL", "\"http://192.168.0.119:3000/api/v1/\"")
     }
 
     buildTypes {

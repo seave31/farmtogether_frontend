@@ -22,7 +22,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Question, answer, comment, vote and tag endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/). */
+/** Question, answer, comment, vote and tag endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/). */
 interface CommunityApi
 {
     @GET("questions")

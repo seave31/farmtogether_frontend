@@ -12,7 +12,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 
 /**
- * Auth endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/).
+ * Auth endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/).
  * `auth/refresh` is called by TokenAuthenticator, outside Retrofit.
  */
 interface AuthApi

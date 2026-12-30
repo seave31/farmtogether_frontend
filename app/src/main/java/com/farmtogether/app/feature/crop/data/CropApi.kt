@@ -17,7 +17,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Crop, planting, activity and harvest endpoints. Paths are relative to BuildConfig.BASE_URL (…/api/v1/). */
+/** Crop, planting, activity and harvest endpoints. Paths are relative to the base URL in NetworkModule (…/api/v1/). */
 interface CropApi
 {
     @GET("crops")
